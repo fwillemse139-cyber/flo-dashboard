@@ -182,8 +182,8 @@ nieuwe pagina, los van de weggehaalde Finance-pagina.
 
 - **`js/portfolioData.js`** — pure data: `HOLDINGS` (symbool → naam, Yahoo-
   ticker, noteringsvaluta, soort), `TRADES` (`[datum, symbool, buy|sell,
-  aantal, prijs]`), `DIVIDENDS`, `CASH_USD`. Komt uit het Revolut-
-  beleggingsafschrift van 14 nov 2026 (13 apr–14 nov). **Nieuwe aankopen:
+  aantal, prijs]`), `DIVIDENDS`, `CASH_USD`, `CASH_EUR`. Komt uit het Revolut-
+  beleggingsafschrift van 3 dec 2026 (13 apr–3 dec). **Nieuwe aankopen:
   een regel aan `TRADES` toevoegen** (Floris stuurt een nieuw afschrift,
   ik zet het erin) — er is bewust geen Notion-blob/UI voor, want het is
   zelden veranderende brondata. Aantallen per instrument zijn gecontroleerd
@@ -262,9 +262,16 @@ nieuwe pagina, los van de weggehaalde Finance-pagina.
   op US$309,70 uitkwam terwijl de echte waarde ~US$35 is. Gebruik van zo'n
   afschrift dus de **aantallen en transacties**, nooit de "Price"/"Value"-
   kolommen van de portfolio breakdown.
+- **Afschrift van 3 dec 2026**: voegde een SEC0-aankoop toe (2 × €12,98 op
+  20 nov) en het Visa-dividend ($0,30 op 2 dec). Cash is nu
+  `CASH_USD = 0.30` plus `CASH_EUR = 176.15` (op 25 nov is $192,79 van de
+  USD-rekening opgenomen en €175 op de EUR-rekening gestort); de tegel
+  "Cash (niet belegd)" telt beide. Alle 12 aantallen kloppen weer exact met
+  de "Portfolio breakdown". Check bij elk nieuw afschrift: aantallen
+  (incl. split-correctie), dividenden en beide cash-saldi.
 - Bewust niet gedaan: intraday-/websocket-koersen (Yahoo is vertraagd) en
   het Revolut-"Cash top-up"-verloop als stortingen; cash is alleen het
-  eindsaldo van de USD-rekening (`CASH_USD`).
+  eindsaldo van de USD- en EUR-rekening (`CASH_USD`, `CASH_EUR`).
 
 ## Deadline-herinneringen via Telegram (9 sept 2026, was eerst e-mail)
 

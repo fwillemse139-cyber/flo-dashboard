@@ -1,4 +1,4 @@
-import { CASH_USD } from "./portfolioData.js";
+import { CASH_USD, CASH_EUR } from "./portfolioData.js";
 import { computeState } from "./portfolioCore.js";
 
 var container = null;
@@ -152,8 +152,8 @@ function insightsHtml() {
     var usdShare = ps.filter(function (p) { return p.ccy === "USD"; }).reduce(function (a, p) { return a + p.valueEur; }, 0) / t.value * 100;
     if (usdShare > 0) items.push({ tone: "info", text: usdShare.toFixed(0) + "% van je portfolio staat in dollars — de EUR/USD-koers raakt dat direct." });
   }
-  var cashEur = CASH_USD / (priceAtFx() || 1);
-  if (cashEur > 5) items.push({ tone: "warn", text: "<b>" + fmtEur(cashEur) + "</b> cash staat nog niet belegd op je USD-rekening." });
+  var cashEur = CASH_EUR + CASH_USD / (priceAtFx() || 1);
+  if (cashEur > 5) items.push({ tone: "warn", text: "<b>" + fmtEur(cashEur) + "</b> cash staat nog niet belegd op je Revolut-rekening." });
   if (t.dividends > 0) items.push({ tone: "good", text: "Dividend ontvangen tot nu toe: <b>" + fmtEur(t.dividends) + "</b>." });
   var html = '<div class="home-card-title">Slimme inzichten</div><div class="pf-insights">';
   items.forEach(function (it, i) { html += '<div class="pf-insight ' + it.tone + '" style="--i:' + i + '"><i></i><span>' + it.text + '</span></div>'; });
@@ -317,7 +317,7 @@ function render(animate) {
   html += '<div class="pf-axis" id="pf-axis"></div>';
   html += '</div>';
 
-  var cashEur = CASH_USD / (priceAtFx() || 1);
+  var cashEur = CASH_EUR + CASH_USD / (priceAtFx() || 1);
   var invSpark = spark(state.series.map(function (p) { return p.invested; }), 90, 26, "mute", 0);
   var plSpark = spark(state.series.map(function (p) { return p.value - p.invested; }), 90, 26, cls(t.pl), 1);
   html += '<div class="pf-stats">';
@@ -355,7 +355,7 @@ function render(animate) {
   html += '</div>';
 
   var updated = data.updated_at ? new Date(data.updated_at) : null;
-  html += '<div class="tagline" style="margin:14px 2px;">Koersen via Yahoo Finance, met enkele minuten vertraging' + (updated ? " · bijgewerkt om " + updated.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "") + '. Aankopen komen uit je Revolut-afschrift van 20 nov 2026; USD-posities zijn omgerekend met de EUR/USD-koers van de dag.</div>';
+  html += '<div class="tagline" style="margin:14px 2px;">Koersen via Yahoo Finance, met enkele minuten vertraging' + (updated ? " · bijgewerkt om " + updated.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "") + '. Aankopen komen uit je Revolut-afschrift van 3 dec 2026; USD-posities zijn omgerekend met de EUR/USD-koers van de dag.</div>';
   html += '</div>';
 
   container.innerHTML = html;

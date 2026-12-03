@@ -1,5 +1,5 @@
 // Floris' aankopen, overgenomen uit het Revolut-beleggingsafschrift van
-// 14 nov 2026 (periode 13 apr – 14 nov 2026). Zuiver data, geen DOM — wordt
+// 3 dec 2026 (periode 13 apr – 3 dec 2026). Zuiver data, geen DOM — wordt
 // ook door api/portfolio.js geïmporteerd. Nieuwe aankopen: een regel
 // toevoegen aan TRADES ([datum, symbool, buy|sell, aantal, prijs in de
 // eigen valuta van het instrument]).
@@ -55,17 +55,22 @@ export var TRADES = [
   ["2026-11-11", "SEC0", "buy", 6.42013353, 15.58],
   ["2026-11-11", "VUAA", "buy", 1.72153629, 131.62],
   // 1 ANT à $83, geen kosten (ISIN US03703U1079). Datum uit het afschrift van 20 nov: 19 nov 07:00 GMT.
-  ["2026-11-19", "ANT", "buy", 1, 83]
+  ["2026-11-19", "ANT", "buy", 1, 83],
+  // 2 SEC0 à €12,98 (afschrift van 3 dec: 20 nov 16:36 GMT)
+  ["2026-11-20", "SEC0", "buy", 2, 12.98]
 ];
 
 // [datum, symbool, bedrag in USD]
 export var DIVIDENDS = [
   ["2026-11-05", "ASML", 0.11],
-  ["2026-11-10", "MA", 0.15]
+  ["2026-11-10", "MA", 0.15],
+  ["2026-12-02", "V", 0.30]
 ];
 
-// Niet-geïnvesteerde cash op de USD-beleggingsrekening, volgens het Revolut-afschrift van 20 nov
-// 2026 ($275,79 op 14 nov minus de $83 voor ANT).
-export var CASH_USD = 192.79;
+// Niet-geïnvesteerde cash volgens het Revolut-afschrift van 3 dec 2026. De $192,79 op de
+// USD-rekening is op 25 nov opgenomen (en als €175 op de EUR-rekening gestort); daarna
+// kwam er nog het Visa-dividend van $0,30 bij.
+export var CASH_USD = 0.30;
+export var CASH_EUR = 176.15;
 
 export var FIRST_TRADE_DATE = TRADES[0][0];
