@@ -1,5 +1,5 @@
 // Floris' aankopen, overgenomen uit het Revolut-beleggingsafschrift van
-// 3 dec 2026 (periode 13 apr – 3 dec 2026). Zuiver data, geen DOM — wordt
+// 10 dec 2026 (periode 13 apr – 10 dec 2026). Zuiver data, geen DOM — wordt
 // ook door api/portfolio.js geïmporteerd. Nieuwe aankopen: een regel
 // toevoegen aan TRADES ([datum, symbool, buy|sell, aantal, prijs in de
 // eigen valuta van het instrument]).
@@ -57,7 +57,16 @@ export var TRADES = [
   // 1 ANT à $83, geen kosten (ISIN US03703U1079). Datum uit het afschrift van 20 nov: 19 nov 07:00 GMT.
   ["2026-11-19", "ANT", "buy", 1, 83],
   // 2 SEC0 à €12,98 (afschrift van 3 dec: 20 nov 16:36 GMT)
-  ["2026-11-20", "SEC0", "buy", 2, 12.98]
+  ["2026-11-20", "SEC0", "buy", 2, 12.98],
+  // Afschrift van 10 dec: SNDK, SKHY en ASML zijn volledig verkocht en de EUR-cash (€176,15) is in
+  // VUAA gestoken. Het afschrift toont de transacties zelf niet, alleen de nieuwe posities. Aantallen
+  // komen dus uit het verschil in posities; datum en koersen zijn AFGELEID: op 10 dec geven de
+  // openingskoersen van de drie aandelen samen precies de $201,59 die er aan cash bij kwam, en
+  // VUAA = €176,15 / 1,35918209. Corrigeren zodra de echte uitvoeringsdata bekend zijn.
+  ["2026-12-10", "SNDK", "sell", 0.41010792, 91.34],
+  ["2026-12-10", "SKHY", "sell", 0.59615582, 130.39],
+  ["2026-12-10", "ASML", "sell", 0.06678973, 1293.60],
+  ["2026-12-10", "VUAA", "buy", 1.35918209, 129.60]
 ];
 
 // [datum, symbool, bedrag in USD]
@@ -67,10 +76,10 @@ export var DIVIDENDS = [
   ["2026-12-02", "V", 0.30]
 ];
 
-// Niet-geïnvesteerde cash volgens het Revolut-afschrift van 3 dec 2026. De $192,79 op de
-// USD-rekening is op 25 nov opgenomen (en als €175 op de EUR-rekening gestort); daarna
-// kwam er nog het Visa-dividend van $0,30 bij.
-export var CASH_USD = 0.30;
-export var CASH_EUR = 176.15;
+// Niet-geïnvesteerde cash volgens het Revolut-afschrift van 10 dec 2026: de opbrengst van de
+// verkochte SNDK/SKHY/ASML staat als dollars op de USD-rekening (0,30 + 201,59); de EUR-cash is
+// volledig in VUAA gestoken.
+export var CASH_USD = 201.89;
+export var CASH_EUR = 0;
 
 export var FIRST_TRADE_DATE = TRADES[0][0];

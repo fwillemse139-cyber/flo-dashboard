@@ -269,6 +269,17 @@ nieuwe pagina, los van de weggehaalde Finance-pagina.
   "Cash (niet belegd)" telt beide. Alle 12 aantallen kloppen weer exact met
   de "Portfolio breakdown". Check bij elk nieuw afschrift: aantallen
   (incl. split-correctie), dividenden en beide cash-saldi.
+- **Afschrift van 10 dec 2026 (verkopen)**: SNDK, SKHY en ASML zijn volledig
+  verkocht, de EUR-cash is in VUAA gestoken (+1,35918209). **Het afschrift
+  toont deze transacties niet** (de transactielijst is ongewijzigd, alleen
+  de posities zijn nieuw), dus aantallen komen uit het verschil in posities
+  en datum/koersen zijn **afgeleid**: 10 dec, openingskoersen (SNDK 91,34,
+  SKHY 130,39, ASML 1293,60 geven samen precies de $201,59 extra cash) en VUAA
+  op €129,60 (= €176,15 / 1,35918209). Vervang door de echte
+  uitvoeringsdatum/-koersen zodra Floris die geeft. `CASH_USD` = 201,89,
+  `CASH_EUR` = 0. Verkochte posities verdwijnen uit de tabel; hun
+  gerealiseerde resultaat zit in het totaalresultaat (netto ingelegd daalt
+  met de opbrengst). Alle 9 resterende aantallen kloppen exact.
 - Bewust niet gedaan: intraday-/websocket-koersen (Yahoo is vertraagd) en
   het Revolut-"Cash top-up"-verloop als stortingen; cash is alleen het
   eindsaldo van de USD- en EUR-rekening (`CASH_USD`, `CASH_EUR`).
