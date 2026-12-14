@@ -60,7 +60,7 @@ import("./liquidEther.js").then(function (m) {
 
 // Lichtbol: één pointermove-handler zet --mx/--my op het element onder de muis
 // (zie css/theme.css). Gooit per frame hooguit één meting weg via rAF.
-var SPOT = ".home-card,.pf-stat,.pf-hero,.card,.tool-card,.mc,.nav-item,.tab,.chip,.archive-nav,.pf-range button";
+var SPOT = ".home-card,.pf-stat,.pf-hero,.card,.tool-card,.mc,.nav-item,.tab,.chip,.archive-nav,.pf-range button,.dd-trigger,.dd-item";
 var spotRaf = 0, spotEvent = null;
 document.addEventListener("pointermove", function (e) {
   spotEvent = e;
@@ -76,6 +76,9 @@ document.addEventListener("pointermove", function (e) {
 }, { passive: true });
 
 renderShell();
+
+// Dropdowns: vervangt alle <select>'s door glazen keuzelijsten (js/dropdown.js).
+import("./dropdown.js").then(function (d) { d.initDropdowns(); }).catch(function () {});
 
 // Openings-intro (zoom door de "o" van FLO.); zie js/intro.js.
 import("./intro.js").then(function (i) { i.playIntro(appEl); }).catch(function () {
