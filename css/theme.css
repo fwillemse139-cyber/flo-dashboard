@@ -173,3 +173,15 @@ input[type="checkbox"].ck-pop{animation:ck-pop .45s cubic-bezier(.2,.9,.3,1.3);}
 .flat-row.done{background:rgba(52,211,153,.05);}
 .flat-row.done .flat-check{text-decoration-color:rgba(52,211,153,.8);text-decoration-thickness:1.5px;}
 @media (prefers-reduced-motion:reduce){input[type="checkbox"],input[type="checkbox"]::after{transition:none;}input[type="checkbox"].ck-pop{animation:none;}}
+
+/* ---------- Number-stepper (zie js/stepper.js) ---------- */
+input[type="number"]{-moz-appearance:textfield;appearance:textfield;}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;display:none;}
+.num-wrap{position:relative;display:block;width:100%;}
+.num-wrap>input{padding-right:42px;}
+.num-col{position:absolute;top:5px;right:5px;bottom:5px;display:flex;flex-direction:column;gap:2px;width:28px;}
+.num-btn{flex:1;display:grid;place-items:center;border-radius:7px;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--border-soft);
+  transition:background .15s,color .15s,border-color .15s,transform .1s;}
+.num-btn:hover{color:var(--accent-bright);background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);}
+.num-btn:active{transform:scale(.9);background:rgba(52,211,153,.24);}
+.num-wrap:has(input:disabled) .num-col{opacity:.4;pointer-events:none;}

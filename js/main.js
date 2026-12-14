@@ -91,6 +91,7 @@ renderShell();
 
 // Dropdowns: vervangt alle <select>'s door glazen keuzelijsten (js/dropdown.js).
 import("./dropdown.js").then(function (d) { d.initDropdowns(); }).catch(function () {});
+import("./stepper.js").then(function (s) { s.initSteppers(); }).catch(function () {});
 
 // Openings-intro (zoom door de "o" van FLO.); zie js/intro.js.
 import("./intro.js").then(function (i) { i.playIntro(appEl); }).catch(function () {
