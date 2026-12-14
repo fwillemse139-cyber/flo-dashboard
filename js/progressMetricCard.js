@@ -181,7 +181,7 @@ export function createMetricCard(host, userOptions) {
     var allVals = [];
     c.visible.forEach(function (s) { s.data.forEach(function (d) { allVals.push(d.value); }); });
     var min = Math.min.apply(null, allVals), max = Math.max.apply(null, allVals);
-    if (view === "bars") min = Math.min(0, min);
+    if (view === "bars") { min = Math.min(0, min); max = Math.max(0, max); }
     var span = max - min || 1;
     var n = c.primary.data.length;
     function x(i) { return padX + (n === 1 ? 0 : i / (n - 1)) * (w - 2 * padX); }
@@ -198,7 +198,7 @@ export function createMetricCard(host, userOptions) {
     if (view === "bars") {
       var bw = Math.max(3, (w - 2 * padX) / n * 0.62);
       c.primary.data.forEach(function (d, i) {
-        var yy = y(d.value), y0 = y(0 < min ? min : 0);
+        var yy = y(d.value), y0 = y(0);
         svg += '<rect x="' + (x(i) - bw / 2).toFixed(1) + '" y="' + Math.min(yy, y0).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(2, Math.abs(y0 - yy)).toFixed(1) +
           '" rx="' + Math.min(4, bw / 2).toFixed(1) + '" fill="' + color.stroke + '" opacity="' + (i === idx ? 1 : 0.38) + '" class="mc-bar" style="--d:' + (i * 14) + 'ms"/>';
       });
@@ -214,7 +214,7 @@ export function createMetricCard(host, userOptions) {
     var ax = x(idx), ay = y(c.primary.data[idx].value);
     svg += '<line x1="' + ax.toFixed(1) + '" x2="' + ax.toFixed(1) + '" y1="' + (ay + 6).toFixed(1) + '" y2="' + h + '" class="mc-cross"/>';
     if (view === "curve") svg += '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="4.5" fill="#06110d" stroke="' + color.stroke + '" stroke-width="2"/>';
-    svg += '</svg><div class="mc-tip" style="left:' + Math.max(8, Math.min(ax - 60, w - 128)).toFixed(0) + 'px;top:' + Math.max(6, ay - 62).toFixed(0) + 'px"><span>' +
+    svg += '</svg><div class="mc-tip" style="left:' + Math.max(8, Math.min(ax - 60, w - 128)).toFixed(0) + 'px;top:' + (ay - 62 >= 70 ? ay - 62 : ay + 16).toFixed(0) + 'px"><span>' +
       esc((o.dateFormatter || function (d) { return d; })(c.primary.data[idx].date || "")) + '</span><b>' + esc(fmtFull(c.primary.data[idx].value)) + '</b></div>';
     host2.innerHTML = svg;
 

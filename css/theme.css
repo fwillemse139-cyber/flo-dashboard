@@ -1,0 +1,144 @@
+/* FLO core — de futuristic stijllaag. Laadt NA dashboard.css en overschrijft de
+   tokens + componenten, zodat alle secties dezelfde taal spreken:
+   near-black + smaragd/cyan accent, glazen panelen, mono-labels, een lichtbol
+   (spotlight) die onder je muis meebeweegt en een licht dat langs de rand van
+   hero-kaarten loopt. Geen extra build; main.js zet --mx/--my voor de lichtbol. */
+
+@property --beam-angle{syntax:"<angle>";initial-value:0deg;inherits:false;}
+
+:root{
+  --bg:#04090a;
+  --surface:rgba(255,255,255,.035);
+  --surface-hover:rgba(255,255,255,.075);
+  --surface-raised:rgba(255,255,255,.09);
+  --border:rgba(190,255,235,.12);
+  --border-soft:rgba(190,255,235,.07);
+  --text:#ecfdf5;
+  --muted:#8fa7a0;
+  --muted-soft:#5f7871;
+  --primary:#34d399;
+  --primary-foreground:#022c22;
+  --accent:#34d399;
+  --accent-bright:#6ee7b7;
+  --accent-soft:rgba(52,211,153,.12);
+  --accent-text:#022c22;
+  --high:#fb7185; --high-soft:rgba(251,113,133,.13);
+  --low:#22d3ee; --low-soft:rgba(34,211,238,.13);
+  --done:#34d399; --done-soft:rgba(52,211,153,.14);
+  --radius:.9rem;
+  --font-ui:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-display:'Space Grotesk','Inter',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  --glow:rgba(52,211,153,.55);
+}
+
+body{background:var(--bg);color:var(--text);}
+/* Zachte atmosfeer onder de vloeistof, voor als WebGL ontbreekt. */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 520px at 12% -8%,rgba(16,185,129,.14),transparent 70%),radial-gradient(800px 520px at 100% 110%,rgba(34,211,238,.09),transparent 70%);}
+#flo-ether{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#flo-ether .liquid-ether__canvas{display:block;width:100%;height:100%;}
+#app{position:relative;z-index:1;}
+.app-shell{position:relative;z-index:1;}
+
+::selection{background:rgba(52,211,153,.35);color:#fff;}
+::-webkit-scrollbar-thumb{background:rgba(52,211,153,.28);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(52,211,153,.5);}
+*:focus-visible{outline:2px solid rgba(52,211,153,.75);outline-offset:2px;}
+select:focus,input:focus,textarea:focus{outline:2px solid rgba(52,211,153,.6);}
+input,textarea,select{background:rgba(255,255,255,.04);color:var(--text);border:1px solid var(--border);border-radius:10px;}
+input:focus,textarea:focus,select:focus{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 3px rgba(52,211,153,.12);}
+
+/* ---------- Glazen panelen ---------- */
+.home-card,.pf-stat,.pf-hero,.card,.tool-card,.auth-card,.mc,.tabrow{
+  background:var(--glass);
+  border:1px solid var(--border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 40px -22px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+}
+.home-card,.pf-hero,.pf-stat,.mc{border-radius:18px;}
+.card,.tool-card{border-radius:14px;}
+.column.dragover{background:rgba(52,211,153,.07);}
+.card:hover,.tool-card:hover{border-color:rgba(52,211,153,.4);}
+
+/* Hero: glow + een licht dat langs de rand loopt */
+.pf-hero{background:radial-gradient(600px 220px at 85% -10%,rgba(52,211,153,.14),transparent 70%),var(--glass);}
+.pf-hero::before,.mc::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--beam-angle),transparent 0 70%,rgba(52,211,153,.9) 82%,rgba(34,211,238,.95) 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:beam 8s linear infinite;
+}
+@keyframes beam{to{--beam-angle:360deg;}}
+
+/* ---------- De lichtbol: spotlight onder je muis ---------- */
+.home-card,.pf-stat,.pf-hero,.card,.tool-card,.mc,.pf-panel{position:relative;--mx:50%;--my:50%;}
+.home-card::after,.pf-stat::after,.pf-hero::after,.card::after,.tool-card::after,.mc::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;opacity:0;
+  background:radial-gradient(260px circle at var(--mx) var(--my),rgba(110,231,183,.16),rgba(34,211,238,.06) 40%,transparent 70%);
+  transition:opacity .25s ease;
+}
+.home-card:hover::after,.pf-stat:hover::after,.pf-hero:hover::after,.card:hover::after,.tool-card:hover::after,.mc:hover::after{opacity:1;}
+/* kleine elementen: lichtbol als achtergrond */
+.nav-item,.tab,.chip,.archive-nav,.pf-range button,.mc-toggle button{--mx:50%;--my:50%;}
+.nav-item:hover,.tab:hover,.chip:hover,.archive-nav:hover,.pf-range button:hover{
+  background-image:radial-gradient(90px circle at var(--mx) var(--my),rgba(110,231,183,.22),transparent 75%);
+}
+
+/* ---------- Typografie ---------- */
+.section-header h2{font-family:var(--font-display);font-size:26px;font-weight:600;letter-spacing:-.02em;}
+.tagline{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-soft);}
+.home-card-title,.pf-label,.col-title,.tools-group-label{font-family:var(--font-mono);font-size:10.5px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
+.home-card-title::before{content:"";display:inline-block;width:6px;height:6px;margin-right:9px;border-radius:2px;background:var(--accent);box-shadow:0 0 10px var(--glow);vertical-align:1px;}
+.pf-value,.pf-stat-v,.deadline{font-family:var(--font-display);}
+.pf-value{font-size:46px;font-weight:600;letter-spacing:-.03em;}
+.modal-title,.auth-title{font-family:var(--font-display);}
+
+/* ---------- Sidebar ---------- */
+.side-nav{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border-right:1px solid var(--border);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);}
+.nav-list{counter-reset:nav;gap:3px;}
+.nav-item{position:relative;display:flex;align-items:center;border-radius:10px;padding:9px 12px;}
+.nav-item::before{counter-increment:nav;content:counter(nav,decimal-leading-zero);font-family:var(--font-mono);font-size:10px;color:var(--muted-soft);margin-right:11px;transition:color .2s;}
+.nav-item.active{background:rgba(52,211,153,.1);color:var(--text);}
+.nav-item.active::before{color:var(--accent-bright);}
+.nav-item.active::after{content:"";position:absolute;left:-12px;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--accent);box-shadow:0 0 14px var(--glow);}
+
+/* ---------- Knoppen ---------- */
+.new-task-btn{background:linear-gradient(135deg,#34d399,#10b981);color:#022c22;border-radius:10px;box-shadow:0 8px 24px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s;}
+.new-task-btn:hover{opacity:1;transform:translateY(-1px);box-shadow:0 12px 30px -10px var(--glow),inset 0 1px 0 rgba(255,255,255,.4);}
+.tab.active,.chip.active,.pf-range button.active{background:rgba(52,211,153,.14);color:var(--accent-bright);}
+
+/* ---------- Modals: massiever, want --surface is nu transparant ---------- */
+.modal-overlay{background:rgba(2,8,7,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+.modal{background:linear-gradient(180deg,#0c1815,#08110f);border:1px solid var(--border);box-shadow:0 30px 80px -20px rgba(0,0,0,.85);}
+
+/* ---------- Home-widgets ---------- */
+.home-folder{display:flex;align-items:flex-end;justify-content:center;min-height:330px;overflow:visible;padding-bottom:24px;}
+.home-folder .home-card-title{position:absolute;top:16px;left:16px;margin:0;}
+.pf-showcase{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:14px;}
+.pf-peak{position:relative;padding:4px 0 0 0;}
+#pf-metric{display:flex;min-width:0;}
+#pf-metric .mc{flex:1;min-height:340px;}
+@media (max-width:900px){.pf-showcase{grid-template-columns:1fr;}.pf-peak{display:flex;justify-content:center;}}
+
+/* ---------- Binnenkomst ---------- */
+.home-grid>*,.board>*,.tools-group{animation:flo-in .6s cubic-bezier(.16,1,.3,1) both;}
+.home-grid>*:nth-child(1){animation-delay:.02s}.home-grid>*:nth-child(2){animation-delay:.07s}.home-grid>*:nth-child(3){animation-delay:.12s}
+.home-grid>*:nth-child(4){animation-delay:.17s}.home-grid>*:nth-child(5){animation-delay:.22s}.home-grid>*:nth-child(6){animation-delay:.27s}
+.home-grid>*:nth-child(7){animation-delay:.32s}.home-grid>*:nth-child(8){animation-delay:.37s}.home-grid>*:nth-child(9){animation-delay:.42s}
+.board>*:nth-child(2){animation-delay:.07s}.board>*:nth-child(3){animation-delay:.14s}.board>*:nth-child(4){animation-delay:.21s}
+@keyframes flo-in{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+@media (max-width:720px){
+  .nav-item.active::after{display:none;}
+  .nav-item::before{display:none;}
+  .section-header h2{font-size:22px;}
+  .pf-value{font-size:36px;}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf-hero::before,.mc::before{animation:none;}
+  .home-grid>*,.board>*,.tools-group{animation:none;}
+}

@@ -43,6 +43,36 @@ function identitySummary() {
   return html;
 }
 
+// "Snel naar": een map die zijn snelkoppelingen als zwevende pillen uitwerpt.
+var folder = null;
+var QUICK = [
+  { label: "Productivity", value: "nav:productivity" },
+  { label: "Portfolio", value: "nav:portfolio" },
+  { label: "Identity", value: "nav:identity" },
+  { label: "Notion", value: "url:https://notion.so" },
+  { label: "Gmail", value: "url:https://mail.google.com" },
+  { label: "Brightspace", value: "url:https://brightspace.hhs.nl/" }
+];
+
+function mountFolder() {
+  if (folder) { folder.destroy(); folder = null; }
+  var host = document.getElementById("home-w-folder");
+  if (!host) return;
+  import("./folderFloat.js").then(function (m) {
+    if (!document.body.contains(host)) return;
+    folder = m.createFolderFloat(host, {
+      label: "Snelkoppelingen", items: QUICK, trigger: "hover", physics: true,
+      folderColor: "#0b2a22", frontColor: "#0d5c46", paperColor: "#e6fff5",
+      itemColor: "#d1fae5", itemTextColor: "#022c22", labelColor: "#ecfdf5",
+      width: 210, height: 150, spread: 170, lift: 30,
+      onSelect: function (value) {
+        if (value.indexOf("nav:") === 0) { if (goTo) goTo(value.slice(4)); }
+        else if (value.indexOf("url:") === 0) window.open(value.slice(4), "_blank", "noopener");
+      }
+    });
+  }).catch(function () {});
+}
+
 export function init(rootEl, navigateTo) {
   container = rootEl;
   goTo = navigateTo;
@@ -53,6 +83,7 @@ export function init(rootEl, navigateTo) {
   container.innerHTML =
     '<div class="section-header"><h2>' + greeting + ', Flo</h2><div class="tagline">Home</div></div>' +
     '<div class="home-grid">' +
+      '<div class="home-card home-folder"><div class="home-card-title">Snel naar</div><div id="home-w-folder"></div></div>' +
       '<div class="home-card"><div class="home-card-title">Deadlines</div><div id="home-w-deadlines"></div></div>' +
       '<div class="home-card"><div class="home-card-title">Health check-in</div><div id="home-w-healthlog"></div></div>' +
       '<div class="home-card"><div class="home-card-title">Tasks</div><div id="home-w-tasks"></div></div>' +
@@ -63,6 +94,7 @@ export function init(rootEl, navigateTo) {
       '<div class="home-card" data-nav="identity" style="cursor:pointer;"><div class="home-card-title">Identity</div>' + identitySummary() + '</div>' +
     '</div>';
 
+  mountFolder();
   deadlines.init(document.getElementById("home-w-deadlines"));
   healthQuicklog.init(document.getElementById("home-w-healthlog"));
   tasks.init(document.getElementById("home-w-tasks"));

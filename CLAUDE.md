@@ -659,3 +659,13 @@ door de oudere snapshot. Zie `js/section-health.js`, `js/section-identity.js`,
   API-kosten (LLM's, betaalde data-providers, etc.) dus expliciet de
   vraag of de kosten oké zijn vóórdat je 'm bouwt, en verwacht dat het
   antwoord alsnog "nee" kan zijn ook als eerder "ja" gezegd is.
+
+## Design system "FLO core" (futuristic stijl)
+- `css/theme.css` laadt NA `css/dashboard.css` en overschrijft tokens + componenten: near-black (`#04090a`), smaragd/cyan accent, glazen panelen (`--glass` + backdrop-blur), mono-labels (JetBrains Mono), Space Grotesk voor cijfers/koppen, sidebar met CSS-teller (01-04) en glow-balk, rand-licht (`@property --beam-angle`) op `.pf-hero` en `.mc`.
+- Lichtbol: één `pointermove`-handler in `js/main.js` (selector `SPOT`) zet `--mx/--my` op het element onder de muis; `theme.css` tekent daar een radial-gradient (`::after`, bij kleine elementen als achtergrond). Nieuwe kaart-klassen? Voeg ze toe aan `SPOT` en aan de `::after`-selectorlijst in theme.css.
+- Achtergrond: `js/liquidEther.js` (WebGL2-vloeistof, vanilla-port van de React-component) wordt één keer gemount in `#flo-ether` (buiten `#app`, want `renderShell()` herbouwt `#app` bij elke navigatie). Zonder WebGL2 doet hij niets; CSS-gloed in `body::before` blijft staan.
+- `js/folderFloat.js` + `css/folder-float.css`: map met zwevende pillen (Home-widget "Snel naar"). Physics via `assets/vendor/matter.min.js` (matter-js 0.20.0, lazy geladen bij eerste openen).
+- `js/peakChart.js`: canvas-glow-kaart (totale waarde) op Portfolio; `createPeakChart(host, opts)` met `update()`/`destroy()`; `locale` bepaalt scheidingstekens.
+- `js/progressMetricCard.js` + `css/metric-card.css`: kaart met curve/staaf-wissel en periode-keuze (Portfolio: "Resultaat"). `metric-chart`/`metric-controls` uit de React-versie zijn hier zelf herbouwd.
+- Alle vier de componenten zijn imperatieve vanilla-ports (geen React/Tailwind/TS in dit project) en respecteren `prefers-reduced-motion`.
+- Lokaal testen: statische server die `/api/*` naar de live site doorstuurt (portfolio-koersen), poort 8793.

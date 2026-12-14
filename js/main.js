@@ -46,6 +46,35 @@ var appEl = document.getElementById("app");
 var currentSection = "home";
 var hasRenderedOnce = false;
 
+// Vloeistof-achtergrond: één keer mounten, buiten #app (renderShell() bouwt
+// #app bij elke navigatie opnieuw op). Kleine, rustige instelling in smaragd/
+// cyan; zonder WebGL2 doet mountLiquidEther niets en blijft de CSS-gloed staan.
+import("./liquidEther.js").then(function (m) {
+  var host = document.getElementById("flo-ether");
+  if (host) m.mountLiquidEther(host, {
+    colors: ["#064e3b", "#10b981", "#22d3ee"],
+    intensity: 0.9, mouseForce: 14, cursorSize: 110, persistence: 0.82, viscosity: 0.35,
+    resolution: 0.4, autoDemo: true, autoSpeed: 0.35, autoIntensity: 1.4, maxDevicePixelRatio: 1.5
+  });
+}).catch(function () {});
+
+// Lichtbol: één pointermove-handler zet --mx/--my op het element onder de muis
+// (zie css/theme.css). Gooit per frame hooguit één meting weg via rAF.
+var SPOT = ".home-card,.pf-stat,.pf-hero,.card,.tool-card,.mc,.nav-item,.tab,.chip,.archive-nav,.pf-range button";
+var spotRaf = 0, spotEvent = null;
+document.addEventListener("pointermove", function (e) {
+  spotEvent = e;
+  if (spotRaf) return;
+  spotRaf = requestAnimationFrame(function () {
+    spotRaf = 0;
+    var el = spotEvent.target && spotEvent.target.closest && spotEvent.target.closest(SPOT);
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", (spotEvent.clientX - r.left) + "px");
+    el.style.setProperty("--my", (spotEvent.clientY - r.top) + "px");
+  });
+}, { passive: true });
+
 renderShell();
 
 function renderShell() {

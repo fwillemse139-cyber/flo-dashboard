@@ -6,6 +6,7 @@
 .mc-dots{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.2) 1px,transparent 1.4px);background-size:14px 14px;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 55%);mask-image:linear-gradient(to right,transparent,#000 55%);opacity:.55;}
 .mc-chart{position:absolute;inset:0;}
+.mc-chart svg{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%);mask-image:linear-gradient(to right,transparent,#000 14%);}
 .mc-chart svg{display:block;width:100%;height:100%;overflow:visible;}
 .mc-line{stroke-dasharray:1;stroke-dashoffset:0;animation:mc-draw 1.1s cubic-bezier(.22,1,.36,1) both;}
 .mc-bar{transform-box:fill-box;transform-origin:50% 100%;animation:mc-grow .6s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms);}

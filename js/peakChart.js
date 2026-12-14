@@ -83,6 +83,7 @@ const DEFAULTS = {
   valuePrefix: "",
   valueSuffix: "%",
   decimals: 0,
+  locale: "en-US",
   title: "Conversion rate",
   caption: "Increase vs last month",
   updatedText: "Data updated 2h ago",
@@ -549,7 +550,7 @@ export function createPeakChart(host, userOptions) {
   }
 
   function digitsText(v) {
-    return v.toLocaleString("en-US", { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals });
+    return v.toLocaleString(p.locale, { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals });
   }
   function setDigitsSizer() {
     if (!els) return;
@@ -782,7 +783,7 @@ export function createPeakChart(host, userOptions) {
         rd.style.transform = "translate(" + (dx * u).toFixed(1) + "px, " + ((dy - 26) * u).toFixed(1) + "px) translate(-50%, -100%) scale(" + (0.92 + 0.08 * L.hoverMix).toFixed(3) + ")";
         if (L.hoverMix > 0.01) {
           const v = lo + ((PLOT_BOTTOM - curveY(ys, dx)) / (PLOT_BOTTOM - PLOT_TOP)) * (hi - lo);
-          const txt = p.formatValue ? p.formatValue(v) : Math.round(v).toLocaleString("en-US") + p.valueSuffix;
+          const txt = p.formatValue ? p.formatValue(v) : Math.round(v).toLocaleString(p.locale) + p.valueSuffix;
           if (els.readVal.textContent !== txt) els.readVal.textContent = txt;
           const n = C.n;
           const idx = Math.round(((Math.max(PLOT_X0, Math.min(PLOT_X1, dx)) - PLOT_X0) / (PLOT_X1 - PLOT_X0)) * (n - 1));

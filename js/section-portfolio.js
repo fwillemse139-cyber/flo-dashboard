@@ -1,5 +1,7 @@
 import { CASH_USD, CASH_EUR } from "./portfolioData.js";
 import { computeState } from "./portfolioCore.js";
+import { createPeakChart } from "./peakChart.js";
+import { createMetricCard } from "./progressMetricCard.js";
 
 var container = null;
 var data = null;        // { quotes, fx, updated_at }
@@ -10,6 +12,9 @@ var periodMode = "day"; // rendement-staafjes: day | week | month
 var errorMsg = "";
 var refreshTimer = null;
 var resizeHandler = null;
+var peak = null;        // PeakChart-instantie (totale waarde)
+var metric = null;      // MetricCard-instantie (resultaat)
+var RANGES = { "1W": 7, "1M": 30, "3M": 90, "Alles": 0 };
 
 var COLORS = ["#10b981", "#60a5fa", "#a78bfa", "#f59e0b", "#f472b6", "#22d3ee", "#fb7185", "#c084fc", "#fbbf24", "#94a3b8", "#34d399"];
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -331,6 +336,8 @@ function render(animate) {
   });
   html += '</div>';
 
+  html += '<div class="pf-showcase"><div class="pf-peak" id="pf-peak"></div><div id="pf-metric"></div></div>';
+
   html += '<div class="home-card pf-periods" id="pf-periods">' + periodsHtml() + '</div>';
 
   html += '<div class="pf-duo"><div class="home-card pf-panel" id="pf-donut-panel">' + donutPanelHtml() + '</div>';
@@ -367,9 +374,50 @@ function render(animate) {
     });
   });
   drawChart(animate);
+  mountShowcase();
   bindDonut(animate);
   bindPeriods(animate);
   if (animate) countUp(container.querySelector("#pf-value"), t.value);
+}
+
+// Twee showcase-kaarten: de glow-kaart met de totale waarde (PeakChart) en de
+// resultaat-kaart met curve/staaf-wissel en periode-keuze (MetricCard).
+function mountShowcase() {
+  if (peak) { peak.destroy(); peak = null; }
+  if (metric) { metric.destroy(); metric = null; }
+  var peakHost = container.querySelector("#pf-peak"), metricHost = container.querySelector("#pf-metric");
+  if (!peakHost || !metricHost || !state) return;
+  var t = state.totals;
+  var series = state.series;
+  function slice(days) { return days > 0 ? series.slice(-days) : series; }
+  var up = t.pl >= 0;
+  var w = Math.max(240, Math.min(340, (container.clientWidth || 340) - 8));
+  var money = function (v) { return "\u20ac" + Math.round(v).toLocaleString("nl-NL"); };
+
+  peak = createPeakChart(peakHost, {
+    data: slice(0).map(function (p) { return p.value; }),
+    labels: slice(0).map(function (p) { return dateFmt.format(dayDate(p.t)); }),
+    value: t.value, locale: "nl-NL", valuePrefix: "\u20ac", valueSuffix: "", decimals: 0,
+    title: "Totale waarde", caption: fmtSigned(t.pl) + " totaal resultaat", updatedText: "Live \u00b7 Yahoo Finance",
+    trend: up ? "up" : "down", accent: up ? "#10b981" : "#f43f5e", width: w,
+    periods: ["1W", "1M", "3M", "Alles"], period: "Alles", formatValue: money,
+    onPeriodChange: function (name) {
+      var part = slice(RANGES[name]);
+      peak.update({
+        data: part.map(function (p) { return p.value; }),
+        labels: part.map(function (p) { return dateFmt.format(dayDate(p.t)); })
+      });
+    }
+  });
+
+  var eur0 = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  metric = createMetricCard(metricHost, {
+    title: "Resultaat",
+    data: series.map(function (p) { return { value: p.value - p.invested, date: dateFmt.format(dayDate(p.t)) }; }),
+    total: fmtSigned(t.pl), percent: Math.abs(t.plPct).toFixed(1).replace(".", ",") + "%", trend: up ? "up" : "down",
+    deltaLabel: "laatste dag", periods: [{ label: "1W", points: 7 }, { label: "1M", points: 30 }, { label: "3M", points: 90 }, { label: "Alles" }],
+    period: "Alles", valueFormatter: function (v) { return eur0.format(v); }
+  });
 }
 
 function dayDate(t) { return new Date((t - 43200) * 1000); }
