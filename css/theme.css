@@ -145,3 +145,31 @@ input:focus,textarea:focus,select:focus{border-color:rgba(52,211,153,.55);box-sh
   .pf-hero::before,.mc::before{animation:none;}
   .home-grid>*,.board>*,.tools-group{animation:none;}
 }
+
+/* ---------- Vinkvakjes ---------- */
+input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;flex:none;position:relative;display:inline-grid;place-items:center;
+  width:20px;height:20px;margin:0;padding:0;border-radius:7px;cursor:pointer;
+  border:1.5px solid rgba(190,255,235,.3);background:rgba(255,255,255,.04);
+  transition:border-color .18s,background .2s,box-shadow .25s,transform .12s;
+}
+input[type="checkbox"]:hover{border-color:rgba(52,211,153,.75);box-shadow:0 0 0 4px rgba(52,211,153,.12);}
+input[type="checkbox"]:active{transform:scale(.88);}
+input[type="checkbox"]:focus-visible{outline:2px solid rgba(52,211,153,.8);outline-offset:3px;}
+input[type="checkbox"]:checked{
+  border-color:transparent;background:linear-gradient(135deg,#6ee7b7,#10b981);
+  box-shadow:0 0 18px -3px var(--glow),inset 0 1px 0 rgba(255,255,255,.4);
+}
+input[type="checkbox"]::after{
+  content:"";width:5px;height:10px;margin-top:-1.5px;border:solid #022c22;border-width:0 2.2px 2.2px 0;border-radius:1px;
+  transform:rotate(45deg) scale(0);transition:transform .22s cubic-bezier(.2,.9,.3,1.5);
+}
+input[type="checkbox"]:checked::after{transform:rotate(45deg) scale(1);}
+input[type="checkbox"].ck-pop{animation:ck-pop .45s cubic-bezier(.2,.9,.3,1.3);}
+@keyframes ck-pop{0%{transform:scale(.7);}45%{transform:scale(1.22);box-shadow:0 0 0 9px rgba(52,211,153,.22),0 0 22px var(--glow);}100%{transform:scale(1);}}
+
+.flat-row{transition:border-color .18s,background .2s,opacity .25s;}
+.flat-row:hover{border-color:rgba(52,211,153,.3);}
+.flat-row.done{background:rgba(52,211,153,.05);}
+.flat-row.done .flat-check{text-decoration-color:rgba(52,211,153,.8);text-decoration-thickness:1.5px;}
+@media (prefers-reduced-motion:reduce){input[type="checkbox"],input[type="checkbox"]::after{transition:none;}input[type="checkbox"].ck-pop{animation:none;}}

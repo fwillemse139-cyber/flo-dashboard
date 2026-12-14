@@ -75,6 +75,18 @@ document.addEventListener("pointermove", function (e) {
   });
 }, { passive: true });
 
+// Vinkvakjes: de lijsten renderen opnieuw na een klik, dus markeer het net
+// aangevinkte vakje daarna met .ck-pop (pop-animatie, zie css/theme.css).
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (!t || t.type !== "checkbox" || !t.checked) return;
+  var id = t.getAttribute("data-id"), action = t.getAttribute("data-action");
+  setTimeout(function () {
+    var el = id && action ? document.querySelector('input[type="checkbox"][data-action="' + action + '"][data-id="' + id + '"]:checked') : (t.isConnected ? t : null);
+    if (el) el.classList.add("ck-pop");
+  }, 0);
+});
+
 renderShell();
 
 // Dropdowns: vervangt alle <select>'s door glazen keuzelijsten (js/dropdown.js).
