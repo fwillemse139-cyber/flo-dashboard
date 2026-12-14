@@ -669,3 +669,4 @@ door de oudere snapshot. Zie `js/section-health.js`, `js/section-identity.js`,
 - `js/progressMetricCard.js` + `css/metric-card.css`: kaart met curve/staaf-wissel en periode-keuze (Portfolio: "Resultaat"). `metric-chart`/`metric-controls` uit de React-versie zijn hier zelf herbouwd.
 - Alle vier de componenten zijn imperatieve vanilla-ports (geen React/Tailwind/TS in dit project) en respecteren `prefers-reduced-motion`.
 - Lokaal testen: statische server die `/api/*` naar de live site doorstuurt (portfolio-koersen), poort 8793.
+- Openings-intro: `js/intro.js` + `#flo-intro` in index.html. FLO.-woordmerk bouwt op, camera zoomt door de "o" (SVG-masker = gat) naar het dashboard. Eén keer per browsersessie (`sessionStorage flo.intro`), overgeslagen bij prefers-reduced-motion, skip met tik/klik/toets. `theme.css` heeft een failsafe (cover verdwijnt na 6 s als JS faalt).

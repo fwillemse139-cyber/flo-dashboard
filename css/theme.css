@@ -37,6 +37,9 @@ body{background:var(--bg);color:var(--text);}
 /* Zachte atmosfeer onder de vloeistof, voor als WebGL ontbreekt. */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(900px 520px at 12% -8%,rgba(16,185,129,.14),transparent 70%),radial-gradient(800px 520px at 100% 110%,rgba(34,211,238,.09),transparent 70%);}
+/* Intro-cover: dekt het dashboard af tot js/intro.js start. Failsafe: verdwijnt vanzelf als JS faalt. */
+#flo-intro{position:fixed;inset:0;z-index:9999;background:#04090a;animation:flo-intro-failsafe 0s 6s forwards;}
+@keyframes flo-intro-failsafe{to{visibility:hidden;pointer-events:none;}}
 #flo-ether{position:fixed;inset:0;z-index:0;pointer-events:none;}
 #flo-ether .liquid-ether__canvas{display:block;width:100%;height:100%;}
 #app{position:relative;z-index:1;}

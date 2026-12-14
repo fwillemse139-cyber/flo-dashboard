@@ -77,6 +77,11 @@ document.addEventListener("pointermove", function (e) {
 
 renderShell();
 
+// Openings-intro (zoom door de "o" van FLO.); zie js/intro.js.
+import("./intro.js").then(function (i) { i.playIntro(appEl); }).catch(function () {
+  var c = document.getElementById("flo-intro"); if (c) c.remove();
+});
+
 function renderShell() {
   // De intro-animatie op het logo/wordmark hoort alleen bij het openen
   // van de app te spelen, niet bij elke keer dat je van pagina wisselt
