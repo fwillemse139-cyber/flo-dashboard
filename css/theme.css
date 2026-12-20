@@ -185,3 +185,22 @@ input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-ou
 .num-btn:hover{color:var(--accent-bright);background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);}
 .num-btn:active{transform:scale(.9);background:rgba(52,211,153,.24);}
 .num-wrap:has(input:disabled) .num-col{opacity:.4;pointer-events:none;}
+
+/* ---------- Resultaat opgesplitst (Portfolio) ---------- */
+.pf-split{margin-bottom:16px;}
+.pf-split-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:16px;padding:11px 0;border-top:1px solid var(--border-soft);}
+.pf-split-row:first-of-type{border-top:0;}
+.pf-split-name b{display:block;font-size:13.5px;font-weight:600;}
+.pf-split-name small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.35;}
+.pf-split-bar{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.05);overflow:hidden;}
+.pf-split-bar i{position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(190,255,235,.25);}
+.pf-split-bar u{position:absolute;top:0;bottom:0;border-radius:99px;text-decoration:none;transform-origin:left center;}
+.pf-split-bar u.up{background:linear-gradient(90deg,#10b981,#6ee7b7);box-shadow:0 0 12px -2px var(--glow);}
+.pf-split-bar u.down{background:linear-gradient(270deg,#f43f5e,#fb7185);transform-origin:right center;}
+.pf-split-v{font-family:"Space Grotesk",system-ui,sans-serif;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:84px;}
+.pf-split-total{border-top:1px solid rgba(190,255,235,.22);margin-top:4px;}
+.pf-split-total .pf-split-v{font-size:20px;}
+.pf-enter .pf-split-bar u{animation:pf-split-grow .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 90ms + 200ms);}
+@keyframes pf-split-grow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+@media (max-width:720px){.pf-split-row{grid-template-columns:minmax(0,1fr) auto;}.pf-split-bar{display:none;}}
+@media (prefers-reduced-motion:reduce){.pf-enter .pf-split-bar u{animation:none;}}

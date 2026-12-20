@@ -298,6 +298,30 @@ function bindPeriods(animate) {
   });
 }
 
+// Resultaat uiteengelegd: open posities (zoals Revolut het toont), gerealiseerd
+// (verkocht + dividend) en wisselkoers. De drie tellen exact op tot het totaal.
+function splitHtml() {
+  var b = state.breakdown;
+  if (!b) return "";
+  var rows = [
+    ["Open posities", "wat je nu nog hebt, gerekend in de eigen valuta", b.open],
+    ["Gerealiseerd", "verkochte posities en dividend", b.realized],
+    ["Wisselkoers", "EUR/USD sinds aankoop, op dollarposities en -cash", b.fx]
+  ];
+  var max = Math.max.apply(null, rows.map(function (r) { return Math.abs(r[2]); }).concat([1]));
+  var html = '<div class="home-card pf-split"><div class="home-card-title">Resultaat opgesplitst</div>';
+  rows.forEach(function (r, i) {
+    var w = Math.abs(r[2]) / max * 50;
+    var up = r[2] >= 0;
+    html += '<div class="pf-split-row" style="--i:' + i + '"><div class="pf-split-name"><b>' + r[0] + '</b><small>' + r[1] + '</small></div>';
+    html += '<div class="pf-split-bar"><i></i><u class="' + (up ? "up" : "down") + '" style="width:' + w.toFixed(1) + '%;' + (up ? "left:50%" : "right:50%") + '"></u></div>';
+    html += '<div class="pf-split-v ' + cls(r[2]) + '">' + fmtSigned(r[2]) + '</div></div>';
+  });
+  html += '<div class="pf-split-row pf-split-total"><div class="pf-split-name"><b>Totaal resultaat</b></div><div></div><div class="pf-split-v ' + cls(b.total) + '">' + fmtSigned(b.total) + '</div></div>';
+  html += '</div>';
+  return html;
+}
+
 function render(animate) {
   var t = state.totals;
   var wr = periodRows("week"), wk = wr.length ? wr[wr.length - 1] : null;
@@ -328,13 +352,15 @@ function render(animate) {
   html += '<div class="pf-stats">';
   [
     ["Netto ingelegd", fmtEur(t.invested), "", invSpark],
-    ["Resultaat", fmtSigned(t.pl), cls(t.pl), plSpark],
+    ["Totaal resultaat", fmtSigned(t.pl), cls(t.pl), plSpark],
     ["Dividend ontvangen", fmtEur(t.dividends), "", ""],
     ["Cash (niet belegd)", fmtEur(cashEur), "", ""]
   ].forEach(function (s, i) {
     html += '<div class="pf-stat" style="--i:' + i + '"><div class="pf-label">' + s[0] + '</div><div class="pf-stat-row"><div class="pf-stat-v ' + s[2] + '">' + s[1] + '</div>' + s[3] + '</div></div>';
   });
   html += '</div>';
+
+  html += splitHtml();
 
   html += '<div class="pf-showcase"><div class="pf-peak" id="pf-peak"></div><div id="pf-metric"></div></div>';
 
@@ -362,7 +388,7 @@ function render(animate) {
   html += '</div>';
 
   var updated = data.updated_at ? new Date(data.updated_at) : null;
-  html += '<div class="tagline" style="margin:14px 2px;">Koersen via Yahoo Finance, met enkele minuten vertraging' + (updated ? " · bijgewerkt om " + updated.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "") + '. Aankopen komen uit je Revolut-afschrift van 10 dec 2026; USD-posities zijn omgerekend met de EUR/USD-koers van de dag.</div>';
+  html += '<div class="tagline" style="margin:14px 2px;">Koersen via Yahoo Finance, met enkele minuten vertraging' + (updated ? " · bijgewerkt om " + updated.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" }) : "") + '. Aankopen komen uit je Revolut-afschrift van 10 dec 2026. Het resultaat per positie rekent in de eigen valuta en zet dat om met de koers van nu, zoals Revolut; netto ingelegd en het totaal gebruiken de koers van de aankoopdag.</div>';
   html += '</div>';
 
   container.innerHTML = html;

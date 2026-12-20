@@ -36,22 +36,28 @@ function eurOf(amount, ccy, fx) { return ccy === "USD" ? amount / fx : amount; }
 // instrument), fxHistory: [[ts, usdPerEur], ...], nowSec: huidige tijd.
 export function computeState(quotes, fxHistory, nowSec) {
   var fxNow = priceAt(fxHistory, nowSec + DAY) || 1;
-  var lots = {}; // SYM -> { qty, costEur }
-  var netInvested = 0, dividendsEur = 0;
+  // Kostprijs en resultaat per instrument in de EIGEN valuta (zoals Revolut dat
+  // toont) en pas daarna omgerekend met de koers van nu. Zo telt de dollar-
+  // beweging sinds de aankoop niet mee in het resultaat van een positie; dat
+  // effect staat apart als "wisselkoers" (zie breakdown onderaan).
+  var lots = {}; // SYM -> { qty, costNative }
+  var netInvested = 0, dividendsEur = 0, realizedEur = 0;
 
   adjustedTrades(quotes).forEach(function (t) {
     var sym = t[1], side = t[2], qty = t[3], price = t[4];
     var h = HOLDINGS[sym];
     var fx = priceAt(fxHistory, dateToSec(t[0]) + DAY / 2) || fxNow;
     var amountEur = eurOf(qty * price, h.ccy, fx);
-    if (!lots[sym]) lots[sym] = { qty: 0, costEur: 0 };
+    if (!lots[sym]) lots[sym] = { qty: 0, costNative: 0 };
     var lot = lots[sym];
     if (side === "buy") {
-      lot.qty += qty; lot.costEur += amountEur; netInvested += amountEur;
+      lot.qty += qty; lot.costNative += qty * price; netInvested += amountEur;
     } else {
       // gemiddelde-kostprijs-methode: verkoop haalt een evenredig deel van de kostprijs weg
       var frac = lot.qty > 0 ? Math.min(qty / lot.qty, 1) : 0;
-      lot.costEur -= lot.costEur * frac; lot.qty -= qty; netInvested -= amountEur;
+      var costSold = lot.costNative * frac;
+      realizedEur += eurOf(qty * price - costSold, h.ccy, fxNow);
+      lot.costNative -= costSold; lot.qty -= qty; netInvested -= amountEur;
     }
   });
   DIVIDENDS.forEach(function (d) {
@@ -69,12 +75,13 @@ export function computeState(quotes, fxHistory, nowSec) {
     var priceEur = eurOf(q.price, h.ccy, fxNow);
     var valueEur = lot.qty * priceEur;
     var dayEur = lot.qty * eurOf(q.price - (q.prevClose != null ? q.prevClose : q.price), h.ccy, fxNow);
+    var costEur = eurOf(lot.costNative, h.ccy, fxNow);
     totalValue += valueEur; totalDay += dayEur;
     positions.push({
       sym: sym, name: h.name, kind: h.kind, ccy: h.ccy,
-      qty: lot.qty, costEur: lot.costEur, avgCostEur: lot.costEur / lot.qty,
+      qty: lot.qty, costEur: costEur, avgCostEur: costEur / lot.qty,
       price: q.price, priceEur: priceEur, valueEur: valueEur,
-      plEur: valueEur - lot.costEur, plPct: lot.costEur > 0 ? (valueEur - lot.costEur) / lot.costEur * 100 : 0,
+      plEur: valueEur - costEur, plPct: costEur > 0 ? (valueEur - costEur) / costEur * 100 : 0,
       dayEur: dayEur
     });
   });
@@ -82,6 +89,13 @@ export function computeState(quotes, fxHistory, nowSec) {
   positions.forEach(function (p) { p.weight = totalValue > 0 ? p.valueEur / totalValue * 100 : 0; });
 
   var totalPl = totalValue - netInvested + dividendsEur;
+  // Het totaal (waarde − netto ingelegd + dividend, in echte euro's) uiteengelegd:
+  //  open       = resultaat van de posities die je nu nog hebt (Revolut-manier)
+  //  realized   = winst/verlies op verkochte posities + ontvangen dividend
+  //  fx         = de rest: wat de EUR/USD-beweging sinds de aankoop heeft gedaan
+  //               met je dollarposities en -cash. Telt op tot precies het totaal.
+  var openPl = positions.reduce(function (a, p) { return a + p.plEur; }, 0);
+  var realizedPl = realizedEur + dividendsEur;
   return {
     positions: positions,
     totals: {
@@ -89,6 +103,7 @@ export function computeState(quotes, fxHistory, nowSec) {
       pl: totalPl, plPct: netInvested > 0 ? totalPl / netInvested * 100 : 0,
       day: totalDay, dayPct: totalValue - totalDay > 0 ? totalDay / (totalValue - totalDay) * 100 : 0
     },
+    breakdown: { open: openPl, realized: realizedPl, fx: totalPl - openPl - realizedPl, total: totalPl },
     series: buildSeries(quotes, fxHistory, nowSec)
   };
 }
